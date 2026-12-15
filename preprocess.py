@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 
-data = "data.csv" # Change according to new data files
+data = "data/data.csv" # Change according to new data files
 df = pd.read_csv(data)
 
 # SPLIT DATA
@@ -18,5 +18,21 @@ TrainPortion = int(0.6 * n)
 TrainSet = df.iloc[idx[:TrainPortion]].reset_index(drop=True)
 TestSet = df.iloc[idx[TrainPortion:]].reset_index(drop=True)
 
+# set independent variable columns
+IndependentColumns = ["city_mpg","popularity","engine_hp"]
+
+SelectedColumns = IndependentColumns + ["msrp"]
+
 def pipeline(df):
-    pass
+    df.columns = df.columns.str.lower().str.replace(" ", "_")
+    df = df[SelectedColumns]
+    df = df.dropna()
+
+    yTrain = np.log1p(df.msrp.values).reshape(-1,1)
+    xTrain = np.log1p(df[IndependentColumns].values)
+
+    TrainArr = np.concatenate((xTrain,yTrain), axis = 1)
+
+    return TrainArr
+
+print(pipeline(df))
