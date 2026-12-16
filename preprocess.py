@@ -35,4 +35,12 @@ def pipeline(df):
 
     return TrainArr
 
-print(pipeline(df))
+# Train arr: [city_mpg, popularity, engine_hp, msrp]
+
+
+TrainExportArr = pipeline(TrainSet)
+np.savetxt("data/train.csv",TrainExportArr,delimiter = ",", comments="",)
+
+TestExportArr = pipeline(TestSet)
+np.savetxt("data/test.csv", TestExportArr, delimiter=",", comments="")
+
