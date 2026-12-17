@@ -2,9 +2,10 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
-current_dir = Path.cwd()
+CURRENT_DIR = Path(__file__).resolve()
+DATA_DIR = CURRENT_DIR.parent.parent/"data"
 
-data = current_dir/"data"/"data.csv" # Change according to new data files
+data = DATA_DIR/"data.csv" # Change according to new data files
 df = pd.read_csv(data)
 
 # SPLIT DATA
@@ -42,8 +43,8 @@ def pipeline(df):
 
 
 TrainExportArr = pipeline(TrainSet)
-np.savetxt(current_dir/"data"/"train.csv",TrainExportArr,delimiter = ",", comments="",)
+np.savetxt(DATA_DIR/"train.csv",TrainExportArr,delimiter = ",", comments="",)
 
 TestExportArr = pipeline(TestSet)
-np.savetxt(current_dir/"data"/"test.csv", TestExportArr, delimiter=",", comments="")
+np.savetxt(DATA_DIR/"test.csv", TestExportArr, delimiter=",", comments="")
 
