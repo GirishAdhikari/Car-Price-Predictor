@@ -1,5 +1,9 @@
 import numpy as np
 
+def regularize(XtX,R):
+    XtX = XtX + R * np.eye(XtX.shape[0])
+    return XtX
+
 def calc_coeff(data):
     no_of_var = data.shape[1] - 1
     y_mat = data[:,-1].reshape(-1,1)
@@ -10,7 +14,11 @@ def calc_coeff(data):
 
     c_mat = np.zeros((x_mat.shape[1]+1,1))
 
-    c_mat = np.linalg.inv((x_mat.transpose().dot(x_mat))).dot(x_mat.transpose().dot(y_mat)) # beta = (XtX)^-1.XtY
+    XtX = x_mat.transpose().dot(x_mat)
+    XtX = regularize(XtX, R=0.1)
+    c_mat = np.linalg.inv((XtX)).dot(x_mat.transpose().dot(y_mat)) # beta = (XtX)^-1.XtY
+
+
     
     return x_mat,y_mat,c_mat
 
@@ -20,15 +28,15 @@ def prediction(data, weights):
     # data = [city_mpg,popularity,engine_hp,msrp]
     # weights = [bias, city_mpg, popularity, engine_hp]
 
-    prediction = weights[0]
-    for i in range(len(weights)-1):
-        prediction = prediction + weights[i+1]*data[i]
+    prediction = np.dot(data,weights[1:]) + weights[0]
 
     prediction = np.expm1(prediction)
     
     return prediction
 
 def test_model(test_data,weights):
+
+    m = test_data.shape[0]
 
     no_of_var = test_data.shape[1] - 1
     y_test = (test_data[:,-1].reshape(-1,1))
@@ -40,9 +48,6 @@ def test_model(test_data,weights):
     # Y = x.B
     y_pred = (x_test.dot(weights)).reshape(-1,1)
 
-    y_test = np.expm1(y_test)
-    y_pred = np.expm1(y_pred)
-
     # calculate different errors
 
     # prediciton error
@@ -51,4 +56,11 @@ def test_model(test_data,weights):
     # sum of squared errors
     sse = (pred_error**2).sum()
 
-    return y_pred, pred_error, sse
+    cost_function = (sse)/(2*m)
+
+    # root mean squared error
+    rmse = np.expm1(np.sqrt(sse/(2*m)))
+
+    rmse_acceptability = rmse/(np.max(y_test)-np.min(y_test))
+
+    return y_pred, pred_error, sse, cost_function, rmse, rmse_acceptability
